@@ -85,8 +85,11 @@ jobs:
 
       - name: Wait for application health
         run: |
+          # The runner is the home server itself, and the router does not support
+          # NAT loopback. Connect directly to local Traefik while keeping the
+          # real Host header and TLS SNI.
           for i in {1..30}; do
-            if curl -fsS https://api.myenglishvocab.com/actuator/health > /dev/null; then
+            if curl -fsS --resolve api.myenglishvocab.com:443:127.0.0.1 https://api.myenglishvocab.com/actuator/health > /dev/null; then
               echo "Application is healthy"
               exit 0
             fi
