@@ -38,16 +38,20 @@ AWS의 MyEnglishVocab EC2, Elastic IP, EBS, Security Group, IAM Role, GitHub AWS
 
 ```text
 사용자 브라우저
-→ Cloudflare DNS (DNS only)
-→ 동적 공인 IP
+→ Cloudflare Edge (Proxied)
+→ 홈서버의 동적 공인 IP
 → 공유기 80/443 포트포워딩
 → Traefik v3
 → proxy Docker network
 → Spring Boot 8080
 ```
 
-- Cloudflare DDNS timer가 약 5분마다 공인 IP를 확인해 A 레코드를 갱신한다.
+- 집 내부에서 H614G의 NAT Loopback 문제를 우회하기 위해 Cloudflare Proxy를 사용한다. `DNS only`로 되돌리면 집 내부에서 API 접속 장애가 재발한다.
+- Cloudflare DDNS timer가 약 5분마다 공인 IP를 확인하고, 주소가 바뀌면 `PATCH`로 A 레코드의 IP만 갱신해 Proxy 설정을 유지한다.
 - Traefik은 Cloudflare DNS-01 challenge로 Let's Encrypt 인증서를 관리한다.
+- SSL/TLS 모드는 `Full (strict)`이다. 원본 서버 인증서가 만료되거나 유효하지 않으면 Cloudflare가 API 요청에 `526` 오류를 반환한다.
+- Cache Rule `bypass-api-cache`로 `api.myenglishvocab.com`의 모든 API 응답을 Cloudflare 캐시에서 제외한다.
+- 프록시를 거친 요청에서 Traefik에 연결하는 IP는 Cloudflare IP다. 사용자 IP가 필요하면 요청이 Cloudflare에서 왔는지 검증한 뒤 `CF-Connecting-IP` 헤더를 사용한다.
 - `docker-compose.home.yml`의 Spring Boot, PostgreSQL `5432`, Redis `6379`는 호스트 포트를 publish하지 않는다.
 - 공개 Traefik router는 `/actuator/prometheus` 요청을 제외한다. Prometheus만 내부 Docker network에서 이 endpoint를 수집한다.
 - 운영 secret은 홈서버 `.env.production`에만 두고 Git, Actions 설정, 로그와 문서에 남기지 않는다.
