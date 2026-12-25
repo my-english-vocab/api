@@ -211,7 +211,7 @@ chmod 600 .env.production
 
 ### Traefik과 HTTPS 흐름
 
-`api.myenglishvocab.com`은 Cloudflare의 DNS only A 레코드이며, 동적 공인 IP는 홈서버의 DDNS systemd timer가 약 5분마다 확인해 갱신합니다. 공유기는 외부 `80`, `443`만 홈서버로 전달하고 SSH `22`는 인터넷에 공개하지 않습니다.
+`api.myenglishvocab.com`의 A 레코드는 Cloudflare Proxy를 사용합니다. 홈서버의 DDNS systemd timer는 약 5분마다 공인 IP를 확인하고, 주소가 바뀌면 Proxy 설정을 유지한 채 IP만 갱신합니다. 공유기는 외부 `80`, `443`만 홈서버로 전달하고 SSH `22`는 인터넷에 공개하지 않습니다.
 
 Traefik은 `/home/hyungyu/infra/traefik`의 별도 Compose 프로젝트에서 동작합니다. Cloudflare DNS-01 challenge로 Let's Encrypt 인증서를 발급·갱신하므로, 애플리케이션 저장소의 옛 Nginx·Certbot 설정을 현재 인증서 관리에 사용하지 않습니다.
 
