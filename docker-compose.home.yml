@@ -77,6 +77,10 @@ services:
       - traefik.http.routers.myenglishvocab.tls.certresolver=cloudflare
 
       - traefik.http.services.myenglishvocab.loadbalancer.server.port=8080
+
+      - logging=enabled
+      - logging.service=myenglishvocab
+      - logging.environment=prod
     restart: unless-stopped
     logging:
       driver: "json-file"
